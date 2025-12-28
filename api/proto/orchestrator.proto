@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package orchestrator;
+
+option go_package = "github.com/athul/distributed-computing/api/proto";
+
+service Orchestrator {
+  // Worker registers itself with the Leader
+  rpc RegisterWorker (WorkerInfo) returns (RegistrationResponse);
+  
+  // Client submits a job to the Leader (which schedules it to a Worker)
+  rpc SubmitJob (JobRequest) returns (JobResponse);
+  
+  // Worker sends heartbeats to Leader (streaming or unary)
+  rpc Heartbeat (stream WorkerHeartbeat) returns (Empty);
+}
+
+message WorkerInfo {
+  string id = 1;
+  string address = 2; // host:port
+  int64 available_memory = 3;
+  int32 cpu_cores = 4;
+}
+
+message RegistrationResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message JobRequest {
+  string command = 1;
+  repeated string args = 2;
+  int64 memory_limit_mb = 3;
+}
+
+message JobResponse {
+  string job_id = 1;
+  string output = 2; // Combined stdout/stderr
+  string status = 3;
+}
+
+message WorkerHeartbeat {
+  string worker_id = 1;
+  double cpu_usage_percent = 2;
+  int64 memory_usage_bytes = 3;
+}
+
+message Empty {}
